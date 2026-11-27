@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+/* One warm, quiet palette. Ink for text, paper for background, one accent. */
+@theme {
+  --color-paper: #f4f3ef;
+  --color-card: #fbfaf8;
+  --color-ink: #141414;
+  --color-ink-2: #55534e;
+  --color-ink-3: #8f8c85;
+  --color-line: #e2dfd8;
+  --color-line-2: #d3cfc6;
+  --color-accent: #2f6bff;
+  --color-good: #1f9d55;
+
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background: var(--color-paper);
+}
+
+::selection {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Faint square grid used behind illustrations. */
+.grid-bg {
+  background-image:
+    linear-gradient(to right, var(--color-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-line) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Diagonal hatch, like the "white-box" illustrations. */
+.hatch {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--color-line) 0 1px,
+    transparent 1px 7px
+  );
+}
