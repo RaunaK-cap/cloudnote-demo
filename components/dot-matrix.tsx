@@ -1,4 +1,10 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
 // A field of small dots whose size fades with a pattern. Pure SVG, no images.
+// Drawn only in the browser: Math.sin() gives slightly different decimals on the server and in the
+// browser, which made React's hydration complain. It's decoration, so skipping it on the server is fine.
 // `seed` changes the shape so different sections don't look identical.
 
 export function DotMatrix({
@@ -14,22 +20,25 @@ export function DotMatrix({
   animated?: boolean; // dots twinkle in a slow diagonal wave
   className?: string;
 }) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
   const gap = 8;
   const dots = [];
 
-  for (let y = 0; y < rows; y++) {
+  for (let y = 0; mounted && y < rows; y++) {
     for (let x = 0; x < cols; x++) {
       // A soft wave + a little deterministic noise decides each dot's strength.
       const wave = Math.sin((x + seed * 3) / 4) * Math.cos((y - seed) / 3);
-      const noise = Math.sin(x * 12.9898 + y * 78.233 + seed) * 43758.5453;
-      const strength = (wave + 1) / 2 * 0.8 + (noise - Math.floor(noise)) * 0.2;
+      const noise = (Math.imul(x + 1, 73856093) ^ Math.imul(y + 1, 19349663) ^ Math.imul(seed, 83492791)) >>> 0;
+      const strength = round(((wave + 1) / 2) * 0.8 + ((noise % 1000) / 1000) * 0.2);
       if (strength < 0.35) continue;
       dots.push(
         <circle
           key={`${x}-${y}`}
           cx={x * gap + 4}
           cy={y * gap + 4}
-          r={strength * 1.7}
+          r={round(strength * 1.7)}
           fill="currentColor"
           opacity={strength}
           className={animated ? "anim-twinkle" : undefined}
@@ -44,4 +53,8 @@ export function DotMatrix({
       {dots}
     </svg>
   );
+}
+
+function round(value: number) {
+  return Math.round(value * 1000) / 1000;
 }
