@@ -5,11 +5,13 @@ export function DotMatrix({
   cols = 32,
   rows = 12,
   seed = 1,
+  animated = false,
   className = "",
 }: {
   cols?: number;
   rows?: number;
   seed?: number;
+  animated?: boolean; // dots twinkle in a slow diagonal wave
   className?: string;
 }) {
   const gap = 8;
@@ -23,7 +25,16 @@ export function DotMatrix({
       const strength = (wave + 1) / 2 * 0.8 + (noise - Math.floor(noise)) * 0.2;
       if (strength < 0.35) continue;
       dots.push(
-        <circle key={`${x}-${y}`} cx={x * gap + 4} cy={y * gap + 4} r={strength * 1.7} fill="currentColor" opacity={strength} />,
+        <circle
+          key={`${x}-${y}`}
+          cx={x * gap + 4}
+          cy={y * gap + 4}
+          r={strength * 1.7}
+          fill="currentColor"
+          opacity={strength}
+          className={animated ? "anim-twinkle" : undefined}
+          style={animated ? { animationDelay: `${((x + y) % 12) * 0.25}s` } : undefined}
+        />,
       );
     }
   }

@@ -51,3 +51,119 @@ body {
     transparent 1px 7px
   );
 }
+
+/* ---------- Bento animations ----------
+   Slow, eased loops. Each one is a class so components stay readable. */
+
+/* A packet travelling from left to right (offline sync). */
+@keyframes travel {
+  0% { transform: translateX(0); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateX(var(--distance, 88px)); opacity: 0; }
+}
+.anim-travel { animation: travel 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+
+/* Soft breathing for status dots and nodes. */
+@keyframes breathe {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1); }
+}
+.anim-breathe { animation: breathe 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+/* Device goes offline -> synced. */
+@keyframes sync-status {
+  0%, 45% { background: var(--color-line-2); }
+  55%, 100% { background: var(--color-good); }
+}
+.anim-sync-status { animation: sync-status 4.8s ease-in-out infinite; }
+
+/* Lines in a note fill in from the left. */
+@keyframes fill-in {
+  0% { transform: scaleX(0); }
+  40%, 80% { transform: scaleX(1); }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+.anim-fill { animation: fill-in 4.8s cubic-bezier(0.2, 0.7, 0.2, 1) infinite; transform-origin: left; }
+
+/* Rows appear one by one (search results). */
+@keyframes rise {
+  0% { opacity: 0; transform: translateY(4px); }
+  15%, 85% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(0); }
+}
+.anim-rise { animation: rise 4.8s ease-out infinite both; }
+
+/* Graph edges draw themselves. */
+@keyframes draw {
+  0% { stroke-dashoffset: 60; }
+  45%, 100% { stroke-dashoffset: 0; }
+}
+.anim-draw { stroke-dasharray: 60; animation: draw 4.8s ease-in-out infinite; }
+
+/* Two cursors wandering over the text. */
+@keyframes wander-a {
+  0%, 100% { transform: translate(0, 0); }
+  30% { transform: translate(-46px, 18px); }
+  60% { transform: translate(-12px, 34px); }
+}
+@keyframes wander-b {
+  0%, 100% { transform: translate(0, 0); }
+  35% { transform: translate(52px, -20px); }
+  70% { transform: translate(90px, 6px); }
+}
+.anim-wander-a { animation: wander-a 7s ease-in-out infinite; }
+.anim-wander-b { animation: wander-b 8s ease-in-out infinite; }
+
+/* A highlight being typed across a line. */
+@keyframes grow {
+  0%, 10% { width: 0; }
+  60%, 100% { width: 83%; }
+}
+.anim-grow { animation: grow 3.5s ease-in-out infinite alternate; }
+
+/* Dot-matrix shimmer (delay per dot makes a wave). */
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+.anim-twinkle { animation: twinkle 3s ease-in-out infinite; }
+
+/* Gentle float for the lock card. */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.anim-float { animation: float 4s ease-in-out infinite; }
+
+/* The shackle closes and opens. */
+@keyframes shackle {
+  0%, 40% { transform: translateY(-2px); }
+  55%, 100% { transform: translateY(0); }
+}
+.anim-shackle { animation: shackle 4s ease-in-out infinite; }
+
+/* Long note fades out line by line, summary fades in. */
+@keyframes fade-out-line {
+  0%, 20% { opacity: 1; }
+  45%, 85% { opacity: 0.15; }
+  100% { opacity: 1; }
+}
+.anim-fade-line { animation: fade-out-line 6s ease-in-out infinite; }
+@keyframes fade-in-summary {
+  0%, 35% { opacity: 0; transform: translateX(-6px); }
+  50%, 88% { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(0); }
+}
+.anim-summary { animation: fade-in-summary 6s ease-in-out infinite both; }
+
+/* Blinking text caret. */
+@keyframes caret {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+.anim-caret { animation: caret 1s steps(1) infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  [class*="anim-"] { animation: none !important; }
+}
