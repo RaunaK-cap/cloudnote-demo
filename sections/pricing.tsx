@@ -4,11 +4,11 @@
 // - Every plan button sends the "checkout_click" event to Flagsmith (the experiment metric).
 // - To test a change, read a flag with useExperiment("<flag>", "control") and show the variant.
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Arrow, Button } from "@/components/button";
 import { Eyebrow, Frame, Title } from "@/components/frame";
 import { Tag } from "@/components/tag";
-import { track } from "@/lib/flagsmith";
+import { track, useExperiment } from "@/lib/flagsmith";
 
 type Billing = "monthly" | "yearly";
 
@@ -67,7 +67,14 @@ const plans: Plan[] = [
 ];
 
 export function Pricing() {
+  // read the experiment flag. When the variant is "yearly_first" we show yearly pricing first.
+  const variant = useExperiment("yearly_pricing_first", "control");
   const [billing, setBilling] = useState<Billing>("monthly");
+
+  // when the experiment variant loads, switch billing for the yearly_first variant
+  useEffect(() => {
+    if (variant === "yearly_first") setBilling("yearly");
+  }, [variant]);
 
   return (
     <Frame id="pricing">
@@ -157,7 +164,7 @@ function PlanCard({ plan, billing }: { plan: Plan; billing: Billing }) {
       <Button
         onClick={checkout}
         variant={dark ? "light" : "dark"}
-        className={`mt-8 w-full ${dark ? "border-transparent" : ""}`}
+        className={`mt-8 w-full ${dark ? "border-transparent" : ""}`} 
       >
         {plan.cta} <Arrow />
       </Button>
