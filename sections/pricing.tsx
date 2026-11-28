@@ -8,7 +8,7 @@ import { useState } from "react";
 import { Arrow, Button } from "@/components/button";
 import { Eyebrow, Frame, Title } from "@/components/frame";
 import { Tag } from "@/components/tag";
-import { track, useExperiment } from "@/lib/flagsmith";
+import { track } from "@/lib/flagsmith";
 
 type Billing = "monthly" | "yearly";
 
@@ -67,11 +67,7 @@ const plans: Plan[] = [
 ];
 
 export function Pricing() {
-  // useExperiment reads the flag and records exposure. When the flag value equals
-  // "yearly_first" we start the page in yearly billing mode so the yearly column
-  // appears to users first. Otherwise we keep monthly as control.
-  const variant = useExperiment("pricing_first", "control");
-  const [billing, setBilling] = useState<Billing>(variant === "yearly_first" ? "yearly" : "monthly");
+  const [billing, setBilling] = useState<Billing>("monthly");
 
   return (
     <Frame id="pricing">
@@ -84,8 +80,8 @@ export function Pricing() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3">
-        {plans.map((plan, idx) => (
-          <PlanCard key={plan.name} plan={plan} billing={billing} index={idx} />
+        {plans.map((plan) => (
+          <PlanCard key={plan.name} plan={plan} billing={billing} />
         ))}
       </div>
 
@@ -124,7 +120,7 @@ function BillingToggle({ billing, onChange }: { billing: Billing; onChange: (bil
   );
 }
 
-function PlanCard({ plan, billing, index }: { plan: Plan; billing: Billing; index: number }) {
+function PlanCard({ plan, billing }: { plan: Plan; billing: Billing }) {
   const price = billing === "yearly" ? plan.yearly : plan.monthly;
   const dark = plan.featured;
 
@@ -134,9 +130,6 @@ function PlanCard({ plan, billing, index }: { plan: Plan; billing: Billing; inde
 
   return (
     <div
-      data-testid="pricing_order"
-      data-order={index + 1}
-      data-plan={plan.name}
       className={`relative flex flex-col border-b border-line p-6 sm:p-8 md:border-r md:border-b-0 md:last:border-r-0 ${
         dark ? "bg-ink text-paper" : ""
       }`}
@@ -164,7 +157,7 @@ function PlanCard({ plan, billing, index }: { plan: Plan; billing: Billing; inde
       <Button
         onClick={checkout}
         variant={dark ? "light" : "dark"}
-        className={`mt-8 w-full ${dark ? "border-transparent" : ""}`} 
+        className={`mt-8 w-full ${dark ? "border-transparent" : ""}`}
       >
         {plan.cta} <Arrow />
       </Button>
