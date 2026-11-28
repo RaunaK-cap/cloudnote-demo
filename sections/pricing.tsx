@@ -4,11 +4,12 @@
 // - Every plan button sends the "checkout_click" event to Flagsmith (the experiment metric).
 // - To test a change, read a flag with useExperiment("<flag>", "control") and show the variant.
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Arrow, Button } from "@/components/button";
 import { Eyebrow, Frame, Title } from "@/components/frame";
 import { Tag } from "@/components/tag";
-import { track } from "@/lib/flagsmith";
+import { track, useExperiment } from "@/lib/flagsmith";
+import { paidSignup, checkoutClick } from "@/lib/analytics";
 
 type Billing = "monthly" | "yearly";
 
@@ -69,6 +70,16 @@ const plans: Plan[] = [
 export function Pricing() {
   const [billing, setBilling] = useState<Billing>("monthly");
 
+  // useExperiment returns the flag value once Flagsmith is ready.
+  // We react to changes so the page updates after the flag arrives.
+  const flag = useExperiment("pricing_yearly_toggle", "off");
+  const showYearlyBanner = flag === "on";
+
+  useEffect(() => {
+    if (showYearlyBanner) setBilling("yearly");
+    else setBilling("monthly");
+  }, [showYearlyBanner]);
+
   return (
     <Frame id="pricing">
       <div className="flex flex-col items-start justify-between gap-6 border-b border-line px-4 py-14 sm:px-8 md:flex-row md:items-end">
@@ -78,6 +89,22 @@ export function Pricing() {
         </div>
         <BillingToggle billing={billing} onChange={setBilling} />
       </div>
+
+      {/* Feature: yearly pricing banner shown only when the experiment flag is 'on' */}
+      {showYearlyBanner ? (
+        <div className="bg-ink/5 border-b border-line px-4 py-6 sm:px-8">
+          <div className="mx-auto max-w-3xl flex flex-col items-center gap-4 text-center">
+            <div className="text-sm font-medium">Limited time offer</div>
+            <h3 className="text-xl font-semibold">Save with annual billing</h3>
+            <p className="text-sm text-ink-3">Switch to the annual plan and save 25% compared to monthly.</p>
+            <div>
+              <Button onClick={() => paidSignup()} variant="dark">
+                Switch to annual plan
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       <div className="grid grid-cols-1 md:grid-cols-3">
         {plans.map((plan) => (
@@ -125,7 +152,7 @@ function PlanCard({ plan, billing }: { plan: Plan; billing: Billing }) {
   const dark = plan.featured;
 
   function checkout() {
-    track("checkout_click", plan.name.toLowerCase());
+    checkoutClick(plan.name.toLowerCase());
   }
 
   return (
