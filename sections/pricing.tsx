@@ -4,11 +4,11 @@
 // - Every plan button sends the "checkout_click" event to Flagsmith (the experiment metric).
 // - To test a change, read a flag with useExperiment("<flag>", "control") and show the variant.
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Arrow, Button } from "@/components/button";
 import { Eyebrow, Frame, Title } from "@/components/frame";
 import { Tag } from "@/components/tag";
-import { track, useExperiment } from "@/lib/flagsmith";
+import { track } from "@/lib/flagsmith";
 
 type Billing = "monthly" | "yearly";
 
@@ -69,11 +69,6 @@ const plans: Plan[] = [
 export function Pricing() {
   const [billing, setBilling] = useState<Billing>("monthly");
 
-  // Track page view for the pricing page with context 'pricing'
-  useEffect(() => {
-    track("page_view", "pricing");
-  }, []);
-
   return (
     <Frame id="pricing">
       <div className="flex flex-col items-start justify-between gap-6 border-b border-line px-4 py-14 sm:px-8 md:flex-row md:items-end">
@@ -129,10 +124,6 @@ function PlanCard({ plan, billing }: { plan: Plan; billing: Billing }) {
   const price = billing === "yearly" ? plan.yearly : plan.monthly;
   const dark = plan.featured;
 
-  // Experiment: control | hidden
-  const yearlyVariant = useExperiment("show_yearly_pricing", "control");
-  const showBilledYearlyLine = billing === "yearly" && plan.monthly > 0 && yearlyVariant !== "hidden";
-
   function checkout() {
     track("checkout_click", plan.name.toLowerCase());
   }
@@ -155,7 +146,7 @@ function PlanCard({ plan, billing }: { plan: Plan; billing: Billing }) {
         <span className="text-5xl leading-[0.8] font-medium tracking-tight tabular">{price}</span>
         <div className={`pb-0.5 text-[11px] leading-tight ${dark ? "text-paper/60" : "text-ink-3"}`}>
           {plan.unit}
-          {showBilledYearlyLine && (
+          {billing === "yearly" && plan.monthly > 0 && (
             <div>
               <span className="line-through">${plan.monthly}</span> billed yearly
             </div>
