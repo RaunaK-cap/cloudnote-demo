@@ -36,7 +36,7 @@ export function Nav() {
           <ButtonLink href="#" variant="ghost" className="hidden sm:inline-flex">
             Log in
           </ButtonLink>
-          <ButtonLink href="#pricing" className="h-8 px-3">
+          <ButtonLink href="#pricing" className="h-8 px-3" event="nav_start_click">
             Start free <Arrow />
           </ButtonLink>
         </div>

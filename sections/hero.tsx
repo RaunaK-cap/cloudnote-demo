@@ -19,10 +19,10 @@ export function Hero() {
           finds things before you finish typing.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
-          <ButtonLink href="#pricing">
+          <ButtonLink href="#pricing" event="hero_start_click">
             Start free <Arrow />
           </ButtonLink>
-          <ButtonLink href="#product" variant="light">
+          <ButtonLink href="#product" variant="light" event="hero_demo_click">
             See how it works
           </ButtonLink>
         </div>

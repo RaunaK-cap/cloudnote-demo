@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { track } from "@/lib/flagsmith";
 
 type Variant = "dark" | "light" | "ghost";
 
@@ -11,19 +14,26 @@ const styles: Record<Variant, string> = {
 const base =
   "inline-flex h-9 items-center justify-center gap-2 rounded-[6px] px-4 text-[12px] font-medium transition-colors";
 
+// `event`: sent to Flagsmith on click, so experiments can measure this button.
 export function ButtonLink({
   href,
   variant = "dark",
   children,
   className = "",
+  event,
 }: {
   href: string;
   variant?: Variant;
   children: React.ReactNode;
   className?: string;
+  event?: string;
 }) {
   return (
-    <Link href={href} className={`${base} ${styles[variant]} ${className}`}>
+    <Link
+      href={href}
+      onClick={event ? () => track(event) : undefined}
+      className={`${base} ${styles[variant]} ${className}`}
+    >
       {children}
     </Link>
   );

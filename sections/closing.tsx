@@ -80,7 +80,7 @@ export function Cta() {
         <div className="relative">
           <Title lead="Your notes, everywhere." rest="Even offline." className="mx-auto max-w-lg [&_span]:text-paper/50" />
           <div className="mt-8 flex justify-center gap-2">
-            <ButtonLink href="#pricing" variant="light" className="border-transparent">
+            <ButtonLink href="#pricing" variant="light" className="border-transparent" event="closing_start_click">
               Start free <Arrow />
             </ButtonLink>
           </div>

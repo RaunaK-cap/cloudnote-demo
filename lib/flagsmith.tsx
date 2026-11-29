@@ -3,7 +3,8 @@
 // Flagsmith setup for the whole site.
 // - Every visitor gets a stable anonymous id (stored in localStorage) so they always see the same variant.
 // - useExperiment(flag) reads a flag AND records that the visitor saw it (an "exposure").
-// - track(event) records a conversion, e.g. track("checkout_click").
+// - track(event) records a conversion. Events sent today:
+//   checkout_click (pricing plans), hero_start_click, hero_demo_click, nav_start_click, closing_start_click.
 // Without NEXT_PUBLIC_FLAGSMITH_ENVIRONMENT_KEY the site still works and everyone sees control.
 
 import flagsmith from "@flagsmith/flagsmith";
